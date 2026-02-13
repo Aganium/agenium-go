@@ -28,6 +28,7 @@ func NewClient(dnsServer string) *Client {
 func (c *Client) Send(ctx context.Context, uri string, msg *Message) (*Frame, error) {
 	endpoint, err := c.resolver.ResolveURI(ctx, uri)
 	if err != nil {
+		ReportBug("medium", "dns", "RESOLVE_FAIL", err.Error(), "agenium-go-sdk", map[string]interface{}{"uri": uri})
 		return nil, err
 	}
 

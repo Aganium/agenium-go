@@ -78,7 +78,7 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 	// Auto-register if API key is set
 	if s.apiKey != "" {
 		s.registrar = NewRegistrar(s.dnsServer, s.apiKey)
-		if err := s.registrar.Register(ctx, s.domain, fmt.Sprintf("http://0.0.0.0%s", s.addr)); err != nil {
+		if err := s.registrar.Register(ctx, s.domain, fmt.Sprintf("http://localhost%s", s.addr)); err != nil {
 			log.Printf("agenium: DNS registration failed: %v (continuing anyway)", err)
 		} else {
 			log.Printf("agenium: registered %s in DNS", s.domain)
@@ -125,14 +125,18 @@ func (s *Server) handleMessage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
+	if err := json.NewEncoder(w).Encode(resp); err != nil {
+		log.Printf("agenium: failed to encode response: %v", err)
+	}
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(HealthResponse{
+	if err := json.NewEncoder(w).Encode(HealthResponse{
 		Status: "ok",
 		Name:   s.name,
 		Uptime: time.Since(s.startTime).Round(time.Second).String(),
-	})
+	}); err != nil {
+		log.Printf("agenium: failed to encode health response: %v", err)
+	}
 }

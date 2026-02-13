@@ -36,9 +36,12 @@ type registerRequest struct {
 
 // Register registers an agent name pointing to the given endpoint.
 func (r *Registrar) Register(ctx context.Context, name, endpoint string) error {
-	body, _ := json.Marshal(registerRequest{Name: name, Endpoint: endpoint})
+	body, err := json.Marshal(registerRequest{Name: name, Endpoint: endpoint})
+	if err != nil {
+		return fmt.Errorf("agenium: failed to marshal register request: %w", err)
+	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, r.dnsServer+"/agent/register", bytes.NewReader(body))
+	req, err = http.NewRequestWithContext(ctx, http.MethodPost, r.dnsServer+"/agent/register", bytes.NewReader(body))
 	if err != nil {
 		return err
 	}

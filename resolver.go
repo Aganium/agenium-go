@@ -11,7 +11,7 @@ import (
 )
 
 // DefaultDNSServer is the default Agenium DNS server.
-const DefaultDNSServer = "http://185.204.169.26:3000"
+const DefaultDNSServer = "https://dns.agenium.net"
 
 // Resolver resolves agent:// URIs to HTTP endpoints via the Agenium DNS.
 type Resolver struct {
